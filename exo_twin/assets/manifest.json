@@ -1,0 +1,827 @@
+[
+ {
+  "file": "p00.stl",
+  "name": "4390N125_Flanged Ultra-Thin Ball Bearing-1",
+  "group": "shank",
+  "material": "steel",
+  "rgba": [
+   0.55,
+   0.57,
+   0.61,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -12.9,
+    -12.9,
+    -51.3
+   ],
+   [
+    13.2,
+    12.3,
+    -44.8
+   ]
+  ]
+ },
+ {
+  "file": "p01.stl",
+  "name": "4390N125_Flanged Ultra-Thin Ball Bearing-2-1",
+  "group": "shank",
+  "material": "steel",
+  "rgba": [
+   0.55,
+   0.57,
+   0.61,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -13.6,
+    -13.7,
+    -62.3
+   ],
+   [
+    13.1,
+    13.0,
+    -55.7
+   ]
+  ]
+ },
+ {
+  "file": "p02.stl",
+  "name": "4390N125_Flanged Ultra-Thin Ball Bearing-2",
+  "group": "shank",
+  "material": "steel",
+  "rgba": [
+   0.55,
+   0.57,
+   0.61,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -12.3,
+    -13.1,
+    43.3
+   ],
+   [
+    13.0,
+    13.4,
+    49.8
+   ]
+  ]
+ },
+ {
+  "file": "p03.stl",
+  "name": "4390N125_Flanged Ultra-Thin Ball Bearing-3",
+  "group": "shank",
+  "material": "steel",
+  "rgba": [
+   0.55,
+   0.57,
+   0.61,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -13.0,
+    -13.4,
+    64.7
+   ],
+   [
+    12.4,
+    13.1,
+    71.3
+   ]
+  ]
+ },
+ {
+  "file": "p04.stl",
+  "name": "4_Inner_Shaft-1",
+  "group": "foot",
+  "material": "steel",
+  "rgba": [
+   0.55,
+   0.57,
+   0.61,
+   1
+  ],
+  "faces": 200,
+  "bbox_mm": [
+   [
+    -6.0,
+    -6.0,
+    -62.0
+   ],
+   [
+    6.0,
+    6.0,
+    -44.3
+   ]
+  ]
+ },
+ {
+  "file": "p05.stl",
+  "name": "4_Shank_Section_Inside-1",
+  "group": "shank",
+  "material": "pla",
+  "rgba": [
+   0.8,
+   0.82,
+   0.86,
+   1
+  ],
+  "faces": 396,
+  "bbox_mm": [
+   [
+    -15.0,
+    -15.0,
+    -60.7
+   ],
+   [
+    48.4,
+    157.3,
+    -47.5
+   ]
+  ]
+ },
+ {
+  "file": "p06.stl",
+  "name": "5_2Foot-1",
+  "group": "foot",
+  "material": "foot",
+  "rgba": [
+   0.46,
+   0.53,
+   0.63,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -147.1,
+    -77.9,
+    -49.5
+   ],
+   [
+    67.9,
+    19.0,
+    49.5
+   ]
+  ]
+ },
+ {
+  "file": "p07.stl",
+  "name": "5_2Shaft-1",
+  "group": "foot",
+  "material": "steel",
+  "rgba": [
+   0.55,
+   0.57,
+   0.61,
+   1
+  ],
+  "faces": 176,
+  "bbox_mm": [
+   [
+    -6.0,
+    -6.0,
+    43.5
+   ],
+   [
+    6.0,
+    6.0,
+    73.5
+   ]
+  ]
+ },
+ {
+  "file": "p08.stl",
+  "name": "5_CableTensioner-1",
+  "group": "mpulley",
+  "material": "accent",
+  "rgba": [
+   0.95,
+   0.52,
+   0.12,
+   1
+  ],
+  "faces": 168,
+  "bbox_mm": [
+   [
+    25.9,
+    73.9,
+    50.5
+   ],
+   [
+    29.1,
+    84.9,
+    55.5
+   ]
+  ]
+ },
+ {
+  "file": "p09.stl",
+  "name": "5_CableTensioner-2",
+  "group": "foot",
+  "material": "accent",
+  "rgba": [
+   0.95,
+   0.52,
+   0.12,
+   1
+  ],
+  "faces": 168,
+  "bbox_mm": [
+   [
+    62.4,
+    -44.4,
+    50.5
+   ],
+   [
+    66.5,
+    -33.3,
+    55.5
+   ]
+  ]
+ },
+ {
+  "file": "p10.stl",
+  "name": "5_MotorCablePulley-1",
+  "group": "mpulley",
+  "material": "alu",
+  "rgba": [
+   0.7,
+   0.72,
+   0.76,
+   1
+  ],
+  "faces": 2100,
+  "bbox_mm": [
+   [
+    13.7,
+    58.4,
+    49.5
+   ],
+   [
+    55.7,
+    100.4,
+    56.5
+   ]
+  ]
+ },
+ {
+  "file": "p11.stl",
+  "name": "5_MotorCablePulley-2",
+  "group": "foot",
+  "material": "alu",
+  "rgba": [
+   0.7,
+   0.72,
+   0.76,
+   1
+  ],
+  "faces": 2100,
+  "bbox_mm": [
+   [
+    36.1,
+    -59.1,
+    49.5
+   ],
+   [
+    78.1,
+    -17.1,
+    56.5
+   ]
+  ]
+ },
+ {
+  "file": "p12.stl",
+  "name": "5_Shank_Section_Motor-1",
+  "group": "shank",
+  "material": "pla",
+  "rgba": [
+   0.8,
+   0.82,
+   0.86,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    4.0,
+    32.4,
+    40.7
+   ],
+   [
+    65.4,
+    172.7,
+    102.7
+   ]
+  ]
+ },
+ {
+  "file": "p13.stl",
+  "name": "5_newadaptor-1",
+  "group": "shank",
+  "material": "pla",
+  "rgba": [
+   0.8,
+   0.82,
+   0.86,
+   1
+  ],
+  "faces": 948,
+  "bbox_mm": [
+   [
+    -22.5,
+    -22.5,
+    66.3
+   ],
+   [
+    49.2,
+    42.5,
+    69.5
+   ]
+  ]
+ },
+ {
+  "file": "p14.stl",
+  "name": "AK45-10-1",
+  "group": "shank",
+  "material": "motor",
+  "rgba": [
+   0.11,
+   0.12,
+   0.14,
+   1
+  ],
+  "faces": 12548,
+  "bbox_mm": [
+   [
+    8.1,
+    52.8,
+    56.5
+   ],
+   [
+    61.0,
+    106.0,
+    99.8
+   ]
+  ]
+ },
+ {
+  "file": "p15.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same_Sky_INJECTION_MOLDING_CHASSIS-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 1580,
+  "bbox_mm": [
+   [
+    -21.2,
+    -21.2,
+    57.7
+   ],
+   [
+    21.2,
+    21.2,
+    69.3
+   ]
+  ]
+ },
+ {
+  "file": "p16.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same_Sky_INJECTION_MOLDING_COVER-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 2946,
+  "bbox_mm": [
+   [
+    -21.2,
+    -21.2,
+    52.6
+   ],
+   [
+    21.2,
+    21.2,
+    66.0
+   ]
+  ]
+ },
+ {
+  "file": "p17.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same_Sky_SLEEVE_10MM-5_8HUB-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -9.1,
+    -8.9,
+    50.2
+   ],
+   [
+    9.7,
+    9.0,
+    59.8
+   ]
+  ]
+ },
+ {
+  "file": "p18.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same___87)-1 Same_Sky_SET_SCREW_2_5D-3L-0_45P-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -1.3,
+    -10.8,
+    55.4
+   ],
+   [
+    1.2,
+    -7.7,
+    57.9
+   ]
+  ]
+ },
+ {
+  "file": "p19.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same___ACER_AMT24_ASM-1 Same_Sky_SPACER_AMT13-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 2120,
+  "bbox_mm": [
+   [
+    -19.3,
+    -19.3,
+    60.1
+   ],
+   [
+    19.3,
+    19.3,
+    61.6
+   ]
+  ]
+ },
+ {
+  "file": "p20.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same___CB_AMT24(Radial)-1 Same_Sky_5023860870-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -6.6,
+    22.0,
+    53.8
+   ],
+   [
+    6.7,
+    27.8,
+    59.6
+   ]
+  ]
+ },
+ {
+  "file": "p21.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same___R_AMT24_ASM-1 Same_Sky_PIN_2_5MM-4_7MM-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    14.3,
+    14.2,
+    59.4
+   ],
+   [
+    16.8,
+    16.7,
+    64.1
+   ]
+  ]
+ },
+ {
+  "file": "p22.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same___R_AMT24_ASM-1 Same_Sky_PIN_2_5MM-4_7MM-2",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -16.8,
+    -16.7,
+    59.4
+   ],
+   [
+    -14.3,
+    -14.2,
+    64.1
+   ]
+  ]
+ },
+ {
+  "file": "p23.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same___TOR_AMT24(1587)-1 Same_Sky_HUB_5-8INCH-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 584,
+  "bbox_mm": [
+   [
+    -11.0,
+    -10.9,
+    52.6
+   ],
+   [
+    10.8,
+    11.4,
+    62.2
+   ]
+  ]
+ },
+ {
+  "file": "p24.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same___TOR_AMT24(1587)-1 Same_Sky_ROTOR_AMT24-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 704,
+  "bbox_mm": [
+   [
+    -17.0,
+    -17.0,
+    60.6
+   ],
+   [
+    17.0,
+    17.0,
+    61.1
+   ]
+  ]
+ },
+ {
+  "file": "p25.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same____PCB_ASM-1 Same_Sky_RECEIVER_PCB_AMT13-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 2018,
+  "bbox_mm": [
+   [
+    -19.3,
+    -19.3,
+    61.6
+   ],
+   [
+    19.3,
+    19.3,
+    63.2
+   ]
+  ]
+ },
+ {
+  "file": "p26.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same____SPACER_AMT24_ASM-1 Same_Sky_PIN_AMT13-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 1512,
+  "bbox_mm": [
+   [
+    7.9,
+    -17.5,
+    58.3
+   ],
+   [
+    8.5,
+    -16.8,
+    64.2
+   ]
+  ]
+ },
+ {
+  "file": "p27.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same____SPACER_AMT24_ASM-1 Same_Sky_PIN_AMT13-2",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 1512,
+  "bbox_mm": [
+   [
+    16.7,
+    -11.8,
+    58.3
+   ],
+   [
+    17.3,
+    -11.2,
+    64.2
+   ]
+  ]
+ },
+ {
+  "file": "p28.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same____SPACER_AMT24_ASM-1 Same_Sky_PIN_AMT13-3",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 1512,
+  "bbox_mm": [
+   [
+    -11.8,
+    16.8,
+    58.3
+   ],
+   [
+    -11.2,
+    17.5,
+    64.2
+   ]
+  ]
+ },
+ {
+  "file": "p29.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same____SPACER_AMT24_ASM-1 Same_Sky_PIN_AMT13-4",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 1512,
+  "bbox_mm": [
+   [
+    10.9,
+    -17.5,
+    58.3
+   ],
+   [
+    11.6,
+    -16.9,
+    64.2
+   ]
+  ]
+ },
+ {
+  "file": "p30.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same____SPACER_AMT24_ASM-1 Same_Sky_PIN_AMT13-5",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 1512,
+  "bbox_mm": [
+   [
+    6.4,
+    -17.5,
+    58.3
+   ],
+   [
+    7.0,
+    -16.8,
+    64.2
+   ]
+  ]
+ },
+ {
+  "file": "p31.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same____SPACER_AMT24_ASM-1 Same_Sky_PIN_AMT13-6",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 1512,
+  "bbox_mm": [
+   [
+    9.4,
+    -17.5,
+    58.3
+   ],
+   [
+    10.1,
+    -16.9,
+    64.2
+   ]
+  ]
+ },
+ {
+  "file": "p32.stl",
+  "name": "Same_Sky_Same_Sky_AMT252A-1000-S-1 Same___adial)-1 Same_Sky_TRANSMITER_PCB_AMT24-1",
+  "group": "shank",
+  "material": "encoder",
+  "rgba": [
+   0.06,
+   0.06,
+   0.07,
+   1
+  ],
+  "faces": 2500,
+  "bbox_mm": [
+   [
+    -19.3,
+    -19.3,
+    59.4
+   ],
+   [
+    19.3,
+    27.6,
+    60.1
+   ]
+  ]
+ }
+]

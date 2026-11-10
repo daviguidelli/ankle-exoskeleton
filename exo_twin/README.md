@@ -1,0 +1,46 @@
+# Ankle exoskeleton digital twin
+
+A model of the cable-driven powered ankle exoskeleton (AK45-10 motor on the shank, heel pulley on the foot, series spring). It takes measured human walking data, works out what the motor, cable and battery have to do, and draws it with MuJoCo.
+
+Built to be **read and poked at**, not just run.
+
+## Start here
+
+1. `SETUP.md` – install Python and VS Code on your Mac (about 15 minutes).
+2. `GUIDE.md` – the physics and MuJoCo explained, in the order the steps use them.
+3. Run the steps in `steps/` in order. Each one prints something and saves a picture to `outputs/`.
+
+| Step | What it shows | Time |
+|---|---|---|
+| `01_check_install.py` | Everything is installed and MuJoCo can draw | seconds |
+| `02_look_at_gait.py` | The measured human gait (ankle angle, moment, power) | seconds |
+| `03_cable_geometry.py` | Why the lever arm changes with ankle angle | seconds |
+| `04_dynamics.py` | Motor torque, speed, power, battery current | seconds |
+| `05_mujoco_basics.py` | MuJoCo doing real physics on a toy ankle | seconds |
+| `06_render_frame.py` | One frame of the twin at any point in the stride | ~20 s |
+| `07_render_video.py` | The full animation at each speed | 1–2 min per speed |
+| `08_what_if.py` | Change one design number, see every speed react | seconds |
+
+## Where things live
+
+```
+config.py        every number you might change (start here)
+exo/cable.py     cable path, lever arm, motor angle
+exo/dynamics.py  assist torque -> tension -> motor speed, torque, power, current
+exo/gait.py      reads the gait data
+exo/kinematics.py leg pose for the animation
+exo/scene.py     the MuJoCo scene
+exo/hud.py       numbers and live plots drawn over the video
+exo/video.py     puts it all together
+data/            AB06 gait data (one subject, 32 treadmill speeds)
+assets/          CAD meshes, fonts
+tools/           prep_meshes.py, only needed when the CAD changes
+```
+
+## The habit that makes this useful
+
+Before you rerun anything after changing a number in `config.py`, **write down what you expect to happen**. Then run it. Being wrong is where the learning is. `GUIDE.md` ends with exercises built for this.
+
+## Honest limits
+
+One able-bodied subject. The motor speed limit and loss model were read off the datasheet curves by eye. The animation is kinematic: the leg follows measured data, MuJoCo does not simulate it. See `GUIDE.md` section 8.

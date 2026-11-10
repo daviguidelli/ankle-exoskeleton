@@ -1,0 +1,9 @@
+numpy
+scipy
+matplotlib
+mujoco>=3.2
+opencv-python-headless
+imageio
+imageio-ffmpeg
+pillow
+trimesh
