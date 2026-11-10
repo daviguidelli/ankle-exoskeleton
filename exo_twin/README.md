@@ -20,6 +20,7 @@ Built to be **read and poked at**, not just run.
 | `06_render_frame.py` | One frame of the twin at any point in the stride | ~20 s |
 | `07_render_video.py` | The full animation at each speed | 1–2 min per speed |
 | `08_what_if.py` | Change one design number, see every speed react | seconds |
+| `09_compare_subjects.py` | Every subject in `data/` at every speed, with the worst case | seconds |
 
 ## Where things live
 
@@ -34,7 +35,7 @@ exo/hud.py       numbers and live plots drawn over the video
 exo/video.py     puts it all together
 data/            AB06 gait data (one subject, 32 treadmill speeds)
 assets/          CAD meshes, fonts
-tools/           prep_meshes.py, only needed when the CAD changes
+tools/           extract_gait.py (add a subject), prep_meshes.py (when the CAD changes)
 ```
 
 ## The habit that makes this useful
@@ -44,3 +45,9 @@ Before you rerun anything after changing a number in `config.py`, **write down w
 ## Honest limits
 
 One able-bodied subject. The motor speed limit and loss model were read off the datasheet curves by eye. The animation is kinematic: the leg follows measured data, MuJoCo does not simulate it. See `GUIDE.md` section 8.
+
+## Adding a subject
+
+1. Download the subject's folder from the dataset (only the treadmill `ik`, `id`, `jp`, `gcLeft`, `conditions` folders and `osimxml` are needed).
+2. `python tools/extract_gait.py <subject_folder> data` writes `<ID>_stride_curves.csv`, `<ID>_summary.csv` and `<ID>_meta.json` into `data/`.
+3. `python steps/09_compare_subjects.py` picks the new subject up automatically. To animate or plot a single subject, set `SUBJECT` in `config.py` and check `SPEEDS` exist in that subject's summary file.

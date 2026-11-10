@@ -1,6 +1,9 @@
 {
   "subject": "AB06",
   "mass_kg": 78.09885033000002,
+  "shank_m": 0.4654805987720922,
+  "thigh_m": 0.4096,
+  "thigh_note": "estimated as 0.88 x shank, used only to draw the animation",
   "fs_hz": 200.0,
   "n_points_per_stride": 101,
   "side": "left",

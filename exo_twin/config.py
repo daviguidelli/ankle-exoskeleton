@@ -1,4 +1,5 @@
 """Every number you may want to change lives here. Start with GUIDE.md, then edit and rerun any step."""
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -8,10 +9,12 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 ASSETS = ROOT / "assets"
 SUBJECT = "AB06"
-OUTPUTS = ROOT / "outputs" / SUBJECT
+OUTPUTS_ROOT = ROOT / "outputs"
+OUTPUTS = OUTPUTS_ROOT / SUBJECT
 
 CURVES_CSV = DATA / f"{SUBJECT}_stride_curves.csv"
-SUMMARY_CSV = DATA / f"{SUBJECT}_speed_summary.csv"
+SUMMARY_CSV = DATA / f"{SUBJECT}_summary.csv"
+META_JSON = DATA / f"{SUBJECT}_meta.json"
 
 SPEEDS = (0.5, 1.2, 1.85)
 
@@ -52,9 +55,10 @@ class Params:
 
 DEFAULT = Params()
 
-# Leg model for the animation
-L_THIGH = 0.41    # m, estimated
-L_SHANK = 0.4655  # m, from the OpenSim model
+# Leg model for the animation: lengths come from the subject's OpenSim model (thigh is estimated, see the meta file)
+_meta = json.load(open(META_JSON)) if META_JSON.exists() else {}
+L_THIGH = _meta.get("thigh_m") or 0.41
+L_SHANK = _meta.get("shank_m") or 0.4655
 FOLLOW = 0.6      # 0 = pelvis fixed, 1 = foot never slips on the belt
 
 # Video layout
