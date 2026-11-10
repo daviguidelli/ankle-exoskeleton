@@ -8,7 +8,7 @@ Built to be **read and poked at**, not just run.
 
 1. `SETUP.md` – install Python and VS Code on your Mac (about 15 minutes).
 2. `GUIDE.md` – the physics and MuJoCo explained, in the order the steps use them.
-3. Run the steps in `steps/` in order. Each one prints something and saves a picture to `outputs/`.
+3. Run the steps in `steps/` in order. Each one prints something and saves a picture to `outputs/AB06/` (one subfolder per subject; the subject is set by `SUBJECT` in `config.py`).
 
 | Step | What it shows | Time |
 |---|---|---|

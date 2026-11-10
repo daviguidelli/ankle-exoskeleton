@@ -5,7 +5,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 
-from config import ASSETS
+from config import ASSETS, SUBJECT
 
 for name in ("Regular", "Medium", "SemiBold"):
     fm.fontManager.addfont(str(ASSETS / "fonts" / f"Inter-{name}.otf"))
@@ -72,7 +72,7 @@ def six_panel(d, v, P, path):
         a.set_xticklabels([])
     fig.suptitle(f"{v:.2f} m/s walking  ·  stride {d['stride_s']:.2f} s  ·  design simulation, not measured performance",
                  x=0.04, y=0.985, ha="left", fontsize=14, fontweight="semibold", color=INK)
-    fig.text(0.04, 0.925, f"Subject AB06 gait (Camargo et al. 2021). {P.assist_peak_nm:g} N·m assist, {P.r_motor * 1000:g} mm pulleys, "
+    fig.text(0.04, 0.925, f"Subject {SUBJECT} gait (Camargo et al. 2021). {P.assist_peak_nm:g} N·m assist, {P.r_motor * 1000:g} mm pulleys, "
              f"{P.spring_k / 1000:g} N/mm series spring, {P.pack_v:g} V pack.", fontsize=9.5, color=INK2, ha="left")
     fig.tight_layout(rect=(0.02, 0.0, 0.99, 0.91), h_pad=2.2, w_pad=2.4)
     fig.savefig(path, facecolor=SURFACE)

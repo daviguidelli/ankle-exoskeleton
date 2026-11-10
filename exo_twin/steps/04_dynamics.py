@@ -13,7 +13,7 @@ from exo.plotting import six_panel
 P = DEFAULT
 curves, summary = load_curves(CURVES_CSV), load_summary(SUMMARY_CSV)
 cab = Cable(P)
-OUTPUTS.mkdir(exist_ok=True)
+OUTPUTS.mkdir(parents=True, exist_ok=True)
 
 head = f"{'m/s':>5} {'tension N':>10} {'motor N·m':>10} {'peak rpm':>9} {'headroom':>9} {'bus A':>6} {'avg W':>6} {'4 h Wh':>7} {'spring mm':>10}"
 print(head)

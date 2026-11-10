@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from config import ASSETS, DEFAULT, H_TOT, H_VIEW, SLOW, W_FULL, W_TOT
+from config import ASSETS, DEFAULT, H_TOT, H_VIEW, SLOW, SUBJECT, W_FULL, W_TOT
 
 BG = (244, 245, 247)
 INK = (24, 26, 31)
@@ -123,7 +123,7 @@ class Hud:
         self.txt(W_FULL - 20, 118, f"{SLOW:g}× slow motion", self.fs["h2"], MUTED, "ra")
         self.txt(W_FULL + 18, 18, "SIMULATION", self.fs["ttl"], RED)
         self.txt(W_FULL + 18, 36, "Exoskeleton CAD driven by measured human gait", self.fs["tiny"], MUTED)
-        caption = (f"Design simulation, not measured exoskeleton performance. Gait: subject AB06, Camargo et al. 2021. "
+        caption = (f"Design simulation, not measured exoskeleton performance. Gait: subject {SUBJECT}, Camargo et al. 2021. "
                    f"{peak:g} N·m assist, {P.r_motor * 1000:g} mm pulleys, {P.spring_k / 1000:g} N/mm series spring, {P.pack_v:g} V pack.")
         self.txt(24, H_TOT - 12, caption, self.fs["tiny"], MUTED, "lm")
 

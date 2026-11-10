@@ -7,10 +7,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 ASSETS = ROOT / "assets"
-OUTPUTS = ROOT / "outputs"
+SUBJECT = "AB06"
+OUTPUTS = ROOT / "outputs" / SUBJECT
 
-CURVES_CSV = DATA / "AB06_stride_curves.csv"
-SUMMARY_CSV = DATA / "AB06_speed_summary.csv"
+CURVES_CSV = DATA / f"{SUBJECT}_stride_curves.csv"
+SUMMARY_CSV = DATA / f"{SUBJECT}_speed_summary.csv"
 
 SPEEDS = (0.5, 1.2, 1.85)
 

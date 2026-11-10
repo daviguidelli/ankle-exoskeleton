@@ -16,7 +16,7 @@ PHASE = 0.46  # fraction of the stride: 0 heel strike, ~0.46 peak assist, ~0.6 t
 curves, summary = load_curves(CURVES_CSV), load_summary(SUMMARY_CSV)
 twin = Twin(SPEED, curves, summary, DEFAULT)
 frame = twin.frame_at_phase(PHASE)
-OUTPUTS.mkdir(exist_ok=True)
+OUTPUTS.mkdir(parents=True, exist_ok=True)
 out = OUTPUTS / f"06_frame_{SPEED:g}ms_{int(PHASE * 100):02d}pct.png"
 imageio.imwrite(out, frame)
 print("saved", out)

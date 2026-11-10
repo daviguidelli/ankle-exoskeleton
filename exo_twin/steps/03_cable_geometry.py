@@ -13,7 +13,7 @@ from exo.plotting import BLUE, INK, INK2, MUTED, RED, SURFACE, style_axes
 
 P = DEFAULT
 cab = Cable(P)
-OUTPUTS.mkdir(exist_ok=True)
+OUTPUTS.mkdir(parents=True, exist_ok=True)
 
 print("Self-checks (all should be tiny):")
 for k, val in cable_checks(cab).items():

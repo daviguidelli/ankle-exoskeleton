@@ -59,7 +59,7 @@ for ax in axs:
     ax.set_xlabel("time, s", fontsize=9, color=INK2)
 fig.suptitle("MuJoCo stepping physics: torque in, motion out", x=0.04, y=0.98, ha="left", fontsize=13, fontweight="semibold", color=INK)
 fig.tight_layout(rect=(0, 0, 1, 0.93))
-OUTPUTS.mkdir(exist_ok=True)
+OUTPUTS.mkdir(parents=True, exist_ok=True)
 out = OUTPUTS / "05_mujoco_basics.png"
 fig.savefig(out, facecolor=SURFACE)
 print("saved", out)

@@ -21,7 +21,7 @@ VALUES = [1e9, 100e3, 50e3, 25e3, 15e3, 10e3, 5e3]
 # PARAMETER, VALUES = "assist_peak_nm", [14, 16, 18, 20]
 
 curves, summary = load_curves(CURVES_CSV), load_summary(SUMMARY_CSV)
-OUTPUTS.mkdir(exist_ok=True)
+OUTPUTS.mkdir(parents=True, exist_ok=True)
 METRICS = [("min_headroom_rpm", "Min speed headroom", "rpm (negative = too fast)"),
            ("peak_motor_Nm", "Peak motor torque", "N·m"),
            ("peak_bus_A", "Peak battery current", "A")]

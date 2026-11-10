@@ -7,13 +7,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import matplotlib.pyplot as plt
 import numpy as np
 
-from config import CURVES_CSV, OUTPUTS, SPEEDS, SUMMARY_CSV
+from config import CURVES_CSV, OUTPUTS, SPEEDS, SUBJECT, SUMMARY_CSV
 from exo.gait import load_curves, load_summary
 from exo.plotting import BLUE_RAMP, INK, INK2, SURFACE, style_axes
 
 curves = load_curves(CURVES_CSV)
 summary = load_summary(SUMMARY_CSV)
-OUTPUTS.mkdir(exist_ok=True)
+OUTPUTS.mkdir(parents=True, exist_ok=True)
 
 print(f"{'speed':>6} {'stride s':>9} {'peak PF moment':>15} {'peak power':>11} {'peak DF':>8} {'peak PF':>8}")
 for v in SPEEDS:
@@ -35,7 +35,7 @@ for ax, (key, title, unit) in zip(axs.ravel(), panels):
     ax.set_xlim(0, 100)
     ax.set_xlabel("% of stride (0 = heel strike)", fontsize=9, color=INK2)
 axs[0, 0].legend(frameon=False, fontsize=9, labelcolor=INK2)
-fig.suptitle("Subject AB06, mean over strides", x=0.04, y=0.98, ha="left", fontsize=13, fontweight="semibold", color=INK)
+fig.suptitle(f"Subject {SUBJECT}, mean over strides", x=0.04, y=0.98, ha="left", fontsize=13, fontweight="semibold", color=INK)
 fig.tight_layout(rect=(0, 0, 1, 0.95))
 out = OUTPUTS / "02_gait.png"
 fig.savefig(out, facecolor=SURFACE)
