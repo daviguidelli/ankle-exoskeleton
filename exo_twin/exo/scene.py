@@ -9,9 +9,9 @@ from config import (ASSETS, BELT_PITCH, CABLE_Z, CLOSE_VIEW_M, DEFAULT, FULL_VIE
 from exo.kinematics import chain
 
 RY_PI = np.diag([-1.0, 1.0, -1.0])
-LEG = "0.30 0.31 0.34 1"
+LEG = "0.94 0.94 0.95 1"
 EXO_RGBA = "0.06 0.06 0.07 1"
-MIRROR = True  # show it walking to the right, exo still facing the camera
+MIRROR = False  # True mirrors the views so it walks to the right
 SEE_THROUGH = {"Shank_Section_Motor": 0.22, "AK45-10": 0.40}  # alpha in the close-up only
 
 
