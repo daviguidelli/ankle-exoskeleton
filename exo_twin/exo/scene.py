@@ -9,7 +9,10 @@ from config import (ASSETS, BELT_PITCH, CABLE_Z, CLOSE_VIEW_M, DEFAULT, FULL_VIE
 from exo.kinematics import chain
 
 RY_PI = np.diag([-1.0, 1.0, -1.0])
-SKIN = "0.88 0.75 0.66 0.36"
+LEG = "0.30 0.31 0.34 1"
+EXO_RGBA = "0.06 0.06 0.07 1"
+MIRROR = True  # show it walking to the right, exo still facing the camera
+SEE_THROUGH = {"Shank_Section_Motor": 0.22, "AK45-10": 0.40}  # alpha in the close-up only
 
 
 def Rz(a):
@@ -27,8 +30,8 @@ def build_xml(mesh_dir, manifest):
     assets, groups = [], {"foot": [], "shank": [], "mpulley": []}
     for i, part in enumerate(manifest):
         assets.append(f'<mesh name="m{i}" file="{part["file"]}"/>')
-        rgba = " ".join(f"{x:.3f}" for x in part["rgba"])
-        groups[part["group"]].append(f'<geom type="mesh" mesh="m{i}" rgba="{rgba}" contype="0" conaffinity="0"/>')
+        rgba = EXO_RGBA
+        groups[part["group"]].append(f'<geom name="part{i}" type="mesh" mesh="m{i}" rgba="{rgba}" contype="0" conaffinity="0"/>')
     stripes = "".join(
         f'<body name="stripe{i}" mocap="true"><geom type="box" size="0.008 0.02 0.001" rgba=".66 .68 .72 1" contype="0" conaffinity="0"/></body>'
         for i in range(N_STRIPES))
@@ -50,9 +53,9 @@ def build_xml(mesh_dir, manifest):
   <light directional="true" pos="0 3 -3" dir="0.25 -0.55 0.8" diffuse=".30 .30 .30" specular="0 0 0"/>
   <geom type="box" pos="0 -0.03 0" size="1.8 0.03 0.25" rgba=".14 .15 .17 1" contype="0" conaffinity="0"/>
   {stripes}
-  <body name="pelvis" mocap="true"><geom type="sphere" size="0.062" rgba="{SKIN}" contype="0" conaffinity="0"/></body>
-  <body name="thigh" mocap="true"><geom type="capsule" fromto="0 0 0 0 -{L_THIGH} 0" size="0.056" rgba="{SKIN}" contype="0" conaffinity="0"/></body>
-  <body name="shank_leg" mocap="true"><geom type="sphere" size="0.05" rgba="{SKIN}" contype="0" conaffinity="0"/><geom type="capsule" fromto="0 0 0 0 -{L_SHANK} 0" size="0.043" rgba="{SKIN}" contype="0" conaffinity="0"/></body>
+  <body name="pelvis" mocap="true"><geom type="sphere" size="0.046" rgba="{LEG}" contype="0" conaffinity="0"/></body>
+  <body name="thigh" mocap="true"><geom type="capsule" fromto="0 0 0 0 -{L_THIGH} 0" size="0.042" rgba="{LEG}" contype="0" conaffinity="0"/></body>
+  <body name="shank_leg" mocap="true"><geom type="sphere" size="0.035" rgba="{LEG}" contype="0" conaffinity="0"/><geom type="capsule" fromto="0 0 0 0 -{L_SHANK} 0" size="0.030" rgba="{LEG}" contype="0" conaffinity="0"/></body>
   <body name="g_foot" mocap="true">{''.join(groups['foot'])}</body>
   <body name="g_shank" mocap="true">{''.join(groups['shank'])}</body>
   <body name="g_mpulley" mocap="true">{''.join(groups['mpulley'])}</body>
@@ -66,17 +69,14 @@ class Scene:
     def __init__(self, P=DEFAULT):
         self.motor_c = np.array([P.motor_center[0], P.motor_center[1], 0.0])
         manifest = json.load(open(ASSETS / "manifest.json"))
-        for part in manifest:
-            if "Shank_Section_Motor" in part["name"]:
-                part["rgba"] = [0.80, 0.82, 0.86, 0.26]
-            if "AK45-10" in part["name"]:
-                part["rgba"] = [0.11, 0.12, 0.14, 0.55]
         self.model = mujoco.MjModel.from_xml_string(build_xml(str(ASSETS / "mesh"), manifest))
         self.data = mujoco.MjData(self.model)
         mocap = lambda n: self.model.body(n).mocapid[0]
         self.body = {n: mocap(n) for n in ["pelvis", "thigh", "shank_leg", "g_foot", "g_shank", "g_mpulley"]}
         self.stripes = [mocap(f"stripe{i}") for i in range(N_STRIPES)]
         self.cam = {n: self.model.camera(n).id for n in ("full", "close")}
+        self.see_through = [(self.model.geom(f"part{i}").id, a) for i, part in enumerate(manifest)
+                            for key, a in SEE_THROUGH.items() if key in part["name"]]
         self.r_full = mujoco.Renderer(self.model, H_VIEW, W_FULL)
         self.r_close = mujoco.Renderer(self.model, H_VIEW, W_CLOSE)
 
@@ -128,7 +128,9 @@ class Scene:
         mujoco.mj_forward(self.model, self.data)
         out = []
         for renderer, name in ((self.r_full, "full"), (self.r_close, "close")):
+            for gid, a in self.see_through:
+                self.model.geom_rgba[gid, 3] = a if name == "close" else 1.0
             renderer.update_scene(self.data, camera=name)
             self._cable(renderer.scene, A, Rs, poly, frac)
-            out.append(renderer.render().copy())
+            out.append(np.ascontiguousarray(renderer.render()[:, ::-1]) if MIRROR else renderer.render().copy())
         return out
