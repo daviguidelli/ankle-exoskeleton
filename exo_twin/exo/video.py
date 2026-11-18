@@ -4,6 +4,7 @@ from scipy.ndimage import gaussian_filter1d
 
 from config import BELT_PITCH, DEFAULT, FPS, SLOW, TARGET_SECONDS
 from exo.cable import Cable
+from exo.assist import fit_assist
 from exo.dynamics import run_stride
 from exo.hud import Hud, headroom_state
 from exo.kinematics import build_cycle, chain, load_sole
@@ -17,14 +18,17 @@ def at(arr, p):
 
 
 class Twin:
-    def __init__(self, v, curves, summary, P=DEFAULT, scene=None, slow=SLOW):
+    def __init__(self, v, curves, summary, P=DEFAULT, scene=None, slow=SLOW, adaptive=True):
         self.v, self.P, self.slow = v, P, slow
         self.T = summary[v]["stride_time_s"]
         self.cab = Cable(P)
         self.scene = scene or Scene(P)
         self.cyc = build_cycle(curves[v], v, self.T, load_sole())
-        self.dyn = run_stride(self.cab, curves[v]["ankle_angle_l_mean"], self.T, summary[v]["fastest_pf_pct"], P)
-        self.hud = Hud(self.dyn, v, self.T, P)
+        if adaptive:
+            self.P, self.dyn, self.limit = fit_assist(self.cab, curves[v], summary[v], P)
+        else:
+            self.dyn, self.limit = run_stride(self.cab, curves[v]["ankle_angle_l_mean"], self.T, summary[v]["fastest_pf_pct"], P), None
+        self.hud = Hud(self.dyn, v, self.T, self.P)
 
         n = len(self.cyc["p"])
         ankle_xy = np.array([chain(self.cyc["tilt"][i], self.cyc["hip"][i], self.cyc["knee"][i], self.cyc["ankle"][i],

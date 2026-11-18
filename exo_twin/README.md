@@ -1,6 +1,6 @@
 # Ankle exoskeleton digital twin
 
-A model of the cable-driven powered ankle exoskeleton (AK45-10 motor on the shank, heel pulley on the foot, series spring). It takes measured human walking data, works out what the motor, cable and battery have to do, and draws it with MuJoCo.
+A model of the cable-driven powered ankle exoskeleton (AK45-10 motor on the shank, cable wrapped and crimped on a post on the foot, series spring). It takes measured human walking data, works out what the motor, cable and battery have to do, and draws it with MuJoCo.
 
 Built to be **read and poked at**, not just run.
 
@@ -45,6 +45,16 @@ Before you rerun anything after changing a number in `config.py`, **write down w
 ## Honest limits
 
 One able-bodied subject. The motor speed limit and loss model were read off the datasheet curves by eye. The animation is kinematic: the leg follows measured data, MuJoCo does not simulate it. See `GUIDE.md` section 8.
+
+## Swapping in new CAD
+
+1. Export the assembly from SolidWorks as STL, one file per part (Save As → STL → Options → untick "save all components in a single file"). Keep the part names (`FootSection`, `MotorCablePulley`, `Inner_Shaft`, `2Shaft`, ...).
+2. `python tools/prep_meshes.py "<folder with the STLs>" assets`
+3. It measures the ankle axis (shafts), motor pulley centre and radius, the round cable post on the foot and the foot bottom, and writes them to `assets/geometry.json`. `config.py` reads that file, so every step uses the new geometry. Check the printout, then rerun the steps and commit.
+
+## Subject-specific assist
+
+Assist is a percentage of each subject's own peak plantarflexion moment at each speed, set in `config.py` (`ASSIST_PCT_MAX = 15`). `exo/assist.py` starts at 15% and steps down 1% at a time until motor torque (7 N·m), battery current (5 A) and motor speed at 22.2 V all fit. Step 09 runs it for every subject in `data/`; steps 04, 06 and 07 use it for `SUBJECT`.
 
 ## Adding a subject
 

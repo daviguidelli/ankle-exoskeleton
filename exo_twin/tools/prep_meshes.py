@@ -1,34 +1,57 @@
-import os, sys, json, glob
+"""Turns a SolidWorks STL export into the meshes and geometry the twin uses.
+
+Usage: python tools/prep_meshes.py <folder_with_STLs> assets
+Writes assets/mesh/pNN.stl, assets/manifest.json and assets/geometry.json.
+Frame: origin on the ankle shaft axis (midway between the two shafts), x toward the heel, y up the shank, metres.
+Everything the cable model needs (motor pulley, anchor post, foot bottom) is measured from the CAD, so a new
+export only needs this script rerun.
+"""
+import glob
+import json
+import os
+import re
+import sys
+
 import numpy as np
 import trimesh
 
-STL_DIR = sys.argv[1]
-OUT_DIR = sys.argv[2]
-
-ORIGIN_MM = np.array([641.67, 901.23, 64.91])
+STL_DIR, OUT_DIR = sys.argv[1], sys.argv[2]
 MM_TO_M = 1e-3
 DROP_KEYS = ["M2.5", "M3_", "Nut", "92000A024"]
 TARGET_FACES = {"AK45-10": 12000, "default": 2500}
 RULES = [
-    ("5_MotorCablePulley-2", "foot", "alu"),
-    ("5_CableTensioner-2", "foot", "accent"),
-    ("5_2Foot", "foot", "foot"),
-    ("5_2Shaft", "foot", "steel"),
-    ("4_Inner_Shaft", "foot", "steel"),
-    ("5_MotorCablePulley-1", "mpulley", "alu"),
-    ("5_CableTensioner-1", "mpulley", "accent"),
+    ("FootSection", "foot", "foot"),
+    ("2Shaft", "foot", "steel"),
+    ("Inner_Shaft", "foot", "steel"),
+    ("MotorCablePulley", "mpulley", "alu"),
+    ("CableTensioner", "mpulley", "accent"),
     ("AK45-10", "shank", "motor"),
-    ("5_Shank_Section_Motor", "shank", "pla"),
-    ("4_Shank_Section_Inside", "shank", "pla"),
-    ("5_newadaptor", "shank", "pla"),
+    ("Shank_Section_Motor", "shank", "pla"),
+    ("Shank_Section_Inside", "shank", "pla"),
+    ("newadaptor", "shank", "pla"),
     ("4390N125", "shank", "steel"),
-    ("Same_Sky", "shank", "encoder"),
+    ("Encoder", "shank", "encoder"),
 ]
 COLORS = {
     "alu": [0.78, 0.80, 0.84, 1.0], "accent": [0.95, 0.52, 0.12, 1.0], "foot": [0.80, 0.86, 0.93, 1.0],
     "steel": [0.62, 0.64, 0.68, 1.0], "motor": [0.16, 0.17, 0.20, 1.0], "pla": [0.90, 0.91, 0.93, 1.0],
     "encoder": [0.07, 0.07, 0.08, 1.0],
 }
+
+
+def short_name(path):
+    n = os.path.basename(path).rsplit(".", 1)[0]
+    n = n.split(" - ", 1)[-1]
+    return re.sub(r"^IT\d", "", n)
+
+
+def classify(name):
+    if any(k in name for k in DROP_KEYS):
+        return None
+    for key, grp, mat in RULES:
+        if key in name:
+            return grp, mat
+    return "shank", "steel"
 
 
 def cluster(m, cell):
@@ -62,41 +85,87 @@ def reduce(m, target):
     return m
 
 
-def classify(name):
-    if any(k in name for k in DROP_KEYS):
-        return None
-    for key, grp, mat in RULES:
-        if key in name:
-            return grp, mat
-    return "shank", "steel"
+def centre(m):
+    b = m.bounds
+    return (b[0] + b[1]) / 2
+
+
+def find(parts, key):
+    hits = [m for n, m in parts.items() if key in n]
+    if not hits:
+        raise SystemExit(f"no part containing '{key}' in {STL_DIR}")
+    return hits[0]
+
+
+def anchor_post(foot, z):
+    best = None
+    for dz in (0.0, -0.0005, 0.0005, -0.001, 0.001):
+        sec = foot.section(plane_origin=[0, 0, z + dz], plane_normal=[0, 0, 1])
+        if sec is None:
+            continue
+        for loop in sec.discrete:
+            c = loop[:, :2].mean(0)
+            r = np.hypot(*(loop[:, :2] - c).T)
+            if r.max() - r.min() < 0.0004 and r.mean() < 0.008 and c[0] > 0.02 and (best is None or c[0] > best[0][0]):
+                best = (c, r.mean())
+        if best:
+            return best
+    raise SystemExit("could not find a round cable post on the foot at the cable plane")
 
 
 def main():
+    files = sorted(f for f in glob.glob(os.path.join(STL_DIR, "*.STL")) + glob.glob(os.path.join(STL_DIR, "*.stl")))
+    raw = {short_name(f): trimesh.load(f, force="mesh") for f in files}
+    a, b = centre(find(raw, "Inner_Shaft")), centre(find(raw, "2Shaft"))
+    origin_mm = np.array([a[0], a[1], (a[2] + b[2]) / 2])
+
     os.makedirs(os.path.join(OUT_DIR, "mesh"), exist_ok=True)
-    manifest = []
-    for f in sorted(glob.glob(os.path.join(STL_DIR, "*.STL"))):
-        short = os.path.basename(f).replace("Exo_Iteration_5.2 - ", "").replace(".STL", "")
-        c = classify(short)
-        if c is None:
+    for old in glob.glob(os.path.join(OUT_DIR, "mesh", "p*.stl")):
+        os.remove(old)
+    manifest, full, seen = [], {}, set()
+    for name in sorted(raw):
+        c = classify(name)
+        key = tuple(raw[name].bounds.round(2).ravel())
+        if c is None or key in seen:
             continue
+        seen.add(key)
         grp, mat = c
-        m = trimesh.load(f, force="mesh")
-        m.apply_translation(-ORIGIN_MM)
+        m = raw[name].copy()
+        m.apply_translation(-origin_mm)
         m.apply_scale(MM_TO_M)
-        target = TARGET_FACES["AK45-10"] if "AK45-10" in short else TARGET_FACES["default"]
-        m = reduce(m, target)
-        idx = len(manifest)
-        fn = "p%02d.stl" % idx
+        full[name] = m.copy()
+        m = reduce(m, TARGET_FACES["AK45-10"] if "AK45-10" in name else TARGET_FACES["default"])
+        fn = "p%02d.stl" % len(manifest)
         m.export(os.path.join(OUT_DIR, "mesh", fn))
-        b = m.bounds * 1000
-        manifest.append(dict(file=fn, name=short, group=grp, material=mat, rgba=COLORS[mat],
-                             faces=int(len(m.faces)), bbox_mm=[b[0].round(1).tolist(), b[1].round(1).tolist()]))
+        bb = m.bounds * 1000
+        manifest.append(dict(file=fn, name=name, group=grp, material=mat, rgba=COLORS[mat], faces=int(len(m.faces)),
+                             bbox_mm=[bb[0].round(1).tolist(), bb[1].round(1).tolist()]))
     json.dump(manifest, open(os.path.join(OUT_DIR, "manifest.json"), "w"), indent=1)
-    for g in ("foot", "shank", "mpulley"):
-        sel = [p for p in manifest if p["group"] == g]
-        lo = np.min([p["bbox_mm"][0] for p in sel], axis=0); hi = np.max([p["bbox_mm"][1] for p in sel], axis=0)
-        print(f"{g:8s} parts {len(sel):2d} faces {sum(p['faces'] for p in sel):6d}  bbox_mm lo {lo} hi {hi}")
-    print("kept", len(manifest), "of", len(glob.glob(os.path.join(STL_DIR, '*.STL'))))
+
+    pulley = find(full, "MotorCablePulley")
+    pb = pulley.bounds
+    motor_c = centre(pulley)
+    r_motor = float(np.mean(pb[1, :2] - pb[0, :2]) / 2)
+    cable_z = float(motor_c[2])
+    foot = find(full, "FootSection")
+    post_c, r_post = anchor_post(foot, cable_z)
+    fv = foot.vertices
+    geo = {
+        "source": os.path.basename(os.path.normpath(STL_DIR)),
+        "frame": "origin on the ankle shaft axis, x toward the heel, y up the shank, z lateral; metres",
+        "cad_origin_mm": origin_mm.round(3).tolist(),
+        "motor_center": [round(float(motor_c[0]), 6), round(float(motor_c[1]), 6)],
+        "r_motor": round(r_motor, 6),
+        "anchor_center": [round(float(post_c[0]), 6), round(float(post_c[1]), 6)],
+        "r_anchor": round(float(r_post), 6),
+        "cable_z": round(cable_z, 6),
+        "foot_bottom_y": round(float(fv[:, 1].min()), 6),
+        "foot_x_range": [round(float(fv[:, 0].min()), 6), round(float(fv[:, 0].max()), 6)],
+    }
+    json.dump(geo, open(os.path.join(OUT_DIR, "geometry.json"), "w"), indent=1)
+    for k, v in geo.items():
+        print(f"{k:15s} {v}")
+    print("kept", len(manifest), "of", len(files), "parts")
 
 
 main()

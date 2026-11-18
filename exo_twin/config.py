@@ -1,4 +1,5 @@
-"""Every number you may want to change lives here. Start with GUIDE.md, then edit and rerun any step."""
+"""Every number you may want to change lives here. Start with GUIDE.md, then edit and rerun any step.
+Cable geometry comes from assets/geometry.json, which tools/prep_meshes.py measures from the CAD export."""
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,22 +19,34 @@ META_JSON = DATA / f"{SUBJECT}_meta.json"
 
 SPEEDS = (0.5, 1.2, 1.85)
 
+GEOMETRY = json.load(open(ASSETS / "geometry.json"))
+
+# Assist rule: a percentage of the subject's own peak plantarflexion moment at that speed.
+# Start at ASSIST_PCT_MAX and step down until motor torque, battery current and motor speed all fit.
+ASSIST_PCT_MAX = 15.0
+ASSIST_PCT_STEP = 1.0
+ASSIST_PCT_MIN = 1.0
+
+# Foot contact: the treadmill touches this far below the lowest point of the CAD foot section
+SOLE_CLEARANCE = 0.010
+
 
 @dataclass(frozen=True)
 class Params:
     # Cable geometry. Frame: origin on the ankle axis, x toward the heel, y up the shank. Metres.
-    heel_center: tuple = (0.05715, -0.0381)   # heel pulley axis, rides with the foot
-    motor_center: tuple = (0.03473, 0.07943)  # motor pulley axis, fixed on the shank
-    r_heel: float = 0.021                      # heel pulley radius, m
-    r_motor: float = 0.021                     # motor pulley radius, m
-    heel_crimp: float = 0.0                    # angle on the heel pulley where the cable is clamped, rad
-    motor_crimp: float = np.pi                 # same on the motor pulley, rad
+    anchor_center: tuple = tuple(GEOMETRY["anchor_center"])  # cable post on the foot, rides with the foot
+    r_anchor: float = GEOMETRY["r_anchor"]                    # post radius where the cable wraps
+    motor_center: tuple = tuple(GEOMETRY["motor_center"])    # motor pulley axis, fixed on the shank
+    r_motor: float = GEOMETRY["r_motor"]                      # motor pulley radius
+    anchor_crimp: float = -np.pi / 2                          # where on the post the cable is crimped, rad
+    motor_crimp: float = np.pi                                # same on the motor pulley, rad
 
     # Series spring between motor and cable
     spring_k: float = 25000.0                  # N/m (25 N/mm)
 
     # Assist profile: a Gaussian pulse in stride phase
-    assist_peak_nm: float = 18.0               # peak torque at the ankle, N·m
+    assist_peak_nm: float = 18.0               # peak torque at the ankle, N·m (steps 04-09 replace it with the assist rule)
+    assist_pct: float = None                   # set by the assist rule, % of peak plantarflexion moment
     assist_sigma: float = 0.05                 # pulse width, fraction of stride
     assist_lead: float = 0.08                  # pulse peaks this fraction of a stride before fastest plantarflexion
     pretension_nm: float = 0.3                 # torque the motor holds to keep the cable taut, N·m
@@ -71,5 +84,5 @@ FULL_VIEW_M = 1.25
 CLOSE_VIEW_M = 0.42
 BELT_PITCH = 0.2
 N_STRIPES = 14
-CABLE_Z = 0.053
+CABLE_Z = GEOMETRY["cable_z"]
 Z_CAM = -3.0

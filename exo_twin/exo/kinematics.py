@@ -1,12 +1,9 @@
 """Leg pose over one stride, with the foot kept on the treadmill belt. GUIDE.md section 7."""
-import json
-
 import numpy as np
-import trimesh
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter1d
 
-from config import ASSETS, FOLLOW, L_SHANK, L_THIGH
+from config import FOLLOW, GEOMETRY, L_SHANK, L_THIGH, SOLE_CLEARANCE
 
 TOE_OFF_MOMENT_NM = 8.0
 
@@ -28,17 +25,10 @@ def toe_off_fraction(moment, peak_idx):
 
 
 def load_sole(bin_m=0.004):
-    man = json.load(open(ASSETS / "manifest.json"))
-    foot = [p for p in man if "5_2Foot" in p["name"]][0]
-    v = np.asarray(trimesh.load(ASSETS / "mesh" / foot["file"]).vertices)
-    edges = np.arange(v[:, 0].min(), v[:, 0].max() + bin_m, bin_m)
-    pts = []
-    for a, b in zip(edges[:-1], edges[1:]):
-        sel = v[(v[:, 0] >= a) & (v[:, 0] < b)]
-        if len(sel):
-            j = np.argmin(sel[:, 1])
-            pts.append((sel[j, 0], sel[j, 1]))
-    return np.array(pts)
+    """Flat contact line SOLE_CLEARANCE below the lowest point of the CAD foot section, spanning its length."""
+    lo, hi = GEOMETRY["foot_x_range"]
+    x = np.arange(lo, hi + bin_m, bin_m)
+    return np.column_stack([x, np.full_like(x, GEOMETRY["foot_bottom_y"] - SOLE_CLEARANCE)])
 
 
 def foot_points_world(sole, ankle_xy, psi_f):

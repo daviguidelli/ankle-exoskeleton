@@ -55,7 +55,7 @@ def six_panel(d, v, P, path):
     fig, axs = plt.subplots(2, 3, figsize=(12.8, 7.2), dpi=150, facecolor=SURFACE)
     ax = axs.ravel()
     line_panel(ax[0], x, d["ankle_deg"], INK, "Ankle angle", "degrees (− plantarflexion)", zero=True)
-    line_panel(ax[1], x, d["tau_a"], RED, "Assist torque at the ankle", "N·m", fill=True, ylim=(0, P.assist_peak_nm * 1.2))
+    line_panel(ax[1], x, d["tau_a"], RED, "Assist torque at the ankle", "N·m", fill=True, ylim=(0, max(P.assist_peak_nm * 1.2, 1)))
     line_panel(ax[2], x, d["rpm"], BLUE, "Motor speed", "rpm", zero=True)
     ax[2].plot(x, d["rpm_lim"], color=INK2, lw=1.2, ls=(0, (4, 3)))
     ax[2].text(2, d["rpm_lim"].max(), "speed limit at this torque", ha="left", va="bottom", fontsize=9, color=INK2)
@@ -72,7 +72,7 @@ def six_panel(d, v, P, path):
         a.set_xticklabels([])
     fig.suptitle(f"{v:.2f} m/s walking  ·  stride {d['stride_s']:.2f} s  ·  design simulation, not measured performance",
                  x=0.04, y=0.985, ha="left", fontsize=14, fontweight="semibold", color=INK)
-    fig.text(0.04, 0.925, f"Subject {SUBJECT} gait (Camargo et al. 2021). {P.assist_peak_nm:g} N·m assist, {P.r_motor * 1000:g} mm pulleys, "
+    fig.text(0.04, 0.925, f"Subject {SUBJECT} gait (Camargo et al. 2021). " + (f"{P.assist_pct:g}% of peak plantarflexion moment ({P.assist_peak_nm:.1f} N·m)" if P.assist_pct is not None else f"{P.assist_peak_nm:g} N·m") + " assist, " + f"{P.r_motor * 1000:.0f} mm motor pulley, "
              f"{P.spring_k / 1000:g} N/mm series spring, {P.pack_v:g} V pack.", fontsize=9.5, color=INK2, ha="left")
     fig.tight_layout(rect=(0.02, 0.0, 0.99, 0.91), h_pad=2.2, w_pad=2.4)
     fig.savefig(path, facecolor=SURFACE)

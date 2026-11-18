@@ -93,9 +93,9 @@ class Hud:
         cv2.rectangle(img, (W_TOT - 262, 14), (W_TOT - 14, 204), (222, 224, 229), 1)
 
         peak = P.assist_peak_nm
-        top = float(np.ceil(peak * 1.2))
+        top = max(float(np.ceil(peak * 1.2)), 1.0)
         self.panel(img, (24, H_VIEW + 36, 392, 100), "ASSIST TORQUE AT THE ANKLE", [(d["tau_a"], RED, 2, False)],
-                   0, top, p, (0, round(peak / 2, 1), peak), fills=[(d["tau_a"], RED, (240, 120, 110))], legend=[("N·m", RED)])
+                   0, top, p, (0, round(peak / 2, 1), round(peak, 1)), fills=[(d["tau_a"], RED, (240, 120, 110))], legend=[("N·m", RED)])
         lo = float(np.floor(min(d["rpm"].min(), 0) / 50) * 50)
         hi = float(max(200, np.ceil(max(d["rpm"].max(), d["rpm_lim"].max()) / 50) * 50))
         self.panel(img, (444, H_VIEW + 36, 392, 100), "MOTOR SPEED VS ITS LIMIT",
@@ -124,7 +124,7 @@ class Hud:
         self.txt(W_FULL + 18, 18, "SIMULATION", self.fs["ttl"], RED)
         self.txt(W_FULL + 18, 36, "Exoskeleton CAD driven by measured human gait", self.fs["tiny"], MUTED)
         caption = (f"Design simulation, not measured exoskeleton performance. Gait: subject {SUBJECT}, Camargo et al. 2021. "
-                   f"{peak:g} N·m assist, {P.r_motor * 1000:g} mm pulleys, {P.spring_k / 1000:g} N/mm series spring, {P.pack_v:g} V pack.")
+                   + (f"{P.assist_pct:g}% of peak plantarflexion moment ({P.assist_peak_nm:.1f} N·m)" if P.assist_pct is not None else f"{P.assist_peak_nm:g} N·m") + " assist, " + f"{P.r_motor * 1000:.0f} mm motor pulley, {P.spring_k / 1000:g} N/mm series spring, {P.pack_v:g} V pack.")
         self.txt(24, H_TOT - 12, caption, self.fs["tiny"], MUTED, "lm")
 
         pil = Image.fromarray(img)
