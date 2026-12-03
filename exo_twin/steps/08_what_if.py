@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import matplotlib.pyplot as plt
 
 from config import CURVES_CSV, DEFAULT, OUTPUTS, SPEEDS, SUMMARY_CSV
-from exo.cable import Cable
+from exo.cable import make_cable
 from exo.dynamics import run_stride
 from exo.gait import load_curves, load_summary
 from exo.plotting import BLUE_RAMP, INK, INK2, SURFACE, style_axes
@@ -30,7 +30,7 @@ results = {v: [] for v in SPEEDS}
 print(f"{PARAMETER:>12} {'m/s':>5} {'headroom':>9} {'motor N·m':>10} {'bus A':>6} {'avg W':>6}")
 for val in VALUES:
     P = replace(DEFAULT, **{PARAMETER: val})
-    cab = Cable(P)
+    cab = make_cable(P)
     for v in SPEEDS:
         s = run_stride(cab, curves[v]["ankle_angle_l_mean"], summary[v]["stride_time_s"], summary[v]["fastest_pf_pct"], P)["summary"]
         results[v].append(s)

@@ -12,12 +12,12 @@ import matplotlib.pyplot as plt
 
 from config import ASSIST_PCT_MAX, DATA, DEFAULT, GEOMETRY, OUTPUTS_ROOT
 from exo.assist import fit_assist
-from exo.cable import Cable
+from exo.cable import make_cable
 from exo.gait import load_curves, load_summary
 from exo.plotting import INK, INK2, RED, SURFACE, style_axes
 
 P = DEFAULT
-cab = Cable(P)
+cab = make_cable(P)
 OUT = OUTPUTS_ROOT / "compare"
 OUT.mkdir(parents=True, exist_ok=True)
 DF_LIMIT_DEG = 15.0

@@ -34,10 +34,14 @@ SOLE_CLEARANCE = 0.010
 @dataclass(frozen=True)
 class Params:
     # Cable geometry. Frame: origin on the ankle axis, x toward the heel, y up the shank. Metres.
-    anchor_center: tuple = tuple(GEOMETRY["anchor_center"])  # cable post on the foot, rides with the foot
-    r_anchor: float = GEOMETRY["r_anchor"]                    # post radius where the cable wraps
+    anchor_center: tuple = tuple(GEOMETRY.get("anchor_center", (0.058, -0.050)))  # old cable post on the foot (pre-sector CAD)
+    r_anchor: float = GEOMETRY.get("r_anchor", 0.004)         # post radius where the cable wraps
+    r_sector: float = GEOMETRY.get("r_sector")                # heel sector groove radius (cable centreline); None = no sector
+    sector_crimp: float = np.radians(GEOMETRY.get("sector_crimp_deg", -50.0))  # crimp hole angle on the sector, rad
     motor_center: tuple = tuple(GEOMETRY["motor_center"])    # motor pulley axis, fixed on the shank
     r_motor: float = GEOMETRY["r_motor"]                      # motor pulley radius
+    tube_top: tuple = tuple(GEOMETRY["tube_top"]) if "tube_top" in GEOMETRY else None    # cable enters the tube here
+    tube_exit: tuple = tuple(GEOMETRY["tube_exit"]) if "tube_exit" in GEOMETRY else None  # cable leaves the shank here
     anchor_crimp: float = -np.pi / 2                          # where on the post the cable is crimped, rad
     motor_crimp: float = np.pi                                # same on the motor pulley, rad
 

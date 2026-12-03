@@ -75,3 +75,14 @@ def cable_checks(cab, a_lo=-0.45, a_hi=0.30, n=600):
     return dict(length_drift_m=drift, polyline_vs_formula_m=max(poly_err), virtual_work_err_m=vw,
                 lever_min_mm=lever.min() * 1e3, lever_max_mm=lever.max() * 1e3,
                 phi_min_deg=np.degrees(phi.min()), phi_max_deg=np.degrees(phi.max()))
+
+
+def make_cable(P=DEFAULT):
+    """Pick the cable model the CAD in assets/ calls for: heel sector, tube exit, or the original post."""
+    if getattr(P, "r_sector", None):
+        from exo.sector_cable import SectorCable
+        return SectorCable(P)
+    if getattr(P, "tube_exit", None):
+        from exo.tube_cable import TubeCable
+        return TubeCable(P.tube_exit, P, tube_top=P.tube_top)
+    return Cable(P)

@@ -50,7 +50,13 @@ One able-bodied subject. The motor speed limit and loss model were read off the 
 
 1. Export the assembly from SolidWorks as STL, one file per part (Save As → STL → Options → untick "save all components in a single file"). Keep the part names (`FootSection`, `MotorCablePulley`, `Inner_Shaft`, `2Shaft`, ...).
 2. `python tools/prep_meshes.py "<folder with the STLs>" assets`
-3. It measures the ankle axis (shafts), motor pulley centre and radius, the round cable post on the foot and the foot bottom, and writes them to `assets/geometry.json`. `config.py` reads that file, so every step uses the new geometry. Check the printout, then rerun the steps and commit.
+3. It measures the ankle axis (shafts), the motor pulley centre and groove radius, the heel sector groove (or, on older CAD, the round cable post or the tube exit) and the foot bottom, and writes them to `assets/geometry.json`. `config.py` reads that file, so every step uses the new geometry. Check the printout, then rerun the steps and commit.
+
+## Cable routing (Iteration 7 final: heel sector)
+
+The cable runs from the motor pulley straight to `IT7_HeelSector`, a grooved arc bolted to the foot section and centred on the ankle axis, wraps its groove and is crimped at the hole at -50°. Because the groove is concentric with the ankle, the moment arm equals the groove radius (55 mm to the cable centreline) at every ankle angle. `exo/cable.py:make_cable` picks the model from `geometry.json`: `exo/sector_cable.py` when `r_sector` is present, `exo/tube_cable.py` for the earlier tube exit, the original post model otherwise. `steps/10_tube_exit.py` keeps the tube comparison that motivated the change (the 44 mm tube gave a 32 mm moment arm and about 11 N·m for AB06; the sector gives 55 mm and about 18 N·m with the same motor and pulley).
+
+Known limit: the sector's upper end reaches the cable tangent at about +17.7° dorsiflexion. Above that the cable leaves over the sector's rounded tip, which the model does not represent, and several subjects reach 18-26° with assist tension already rising.
 
 ## Subject-specific assist
 

@@ -17,10 +17,14 @@ import trimesh
 
 STL_DIR, OUT_DIR = sys.argv[1], sys.argv[2]
 MM_TO_M = 1e-3
+SECTOR_CABLE_RADIUS = 0.001   # 2 mm Dyneema: cable centreline sits 1 mm above the groove bottom
+SECTOR_CRIMP_DEG = -50.0      # crimp hole on IT7_HeelSector, degrees from +x (toward the heel)
 DROP_KEYS = ["M2.5", "M3_", "Nut", "92000A024"]
 TARGET_FACES = {"AK45-10": 12000, "default": 2500}
 RULES = [
     ("FootSection", "foot", "foot"),
+    ("HeelSector", "foot", "foot"),
+    ("92000A118", "foot", "steel"),
     ("2Shaft", "foot", "steel"),
     ("Inner_Shaft", "foot", "steel"),
     ("MotorCablePulley", "mpulley", "alu"),
@@ -28,6 +32,8 @@ RULES = [
     ("AK45-10", "shank", "motor"),
     ("Shank_Section_Motor", "shank", "pla"),
     ("Shank_Section_Inside", "shank", "pla"),
+    ("Medial_Section", "shank", "pla"),
+    ("Tube", "shank", "tube"),
     ("newadaptor", "shank", "pla"),
     ("4390N125", "shank", "steel"),
     ("Encoder", "shank", "encoder"),
@@ -35,7 +41,7 @@ RULES = [
 COLORS = {
     "alu": [0.78, 0.80, 0.84, 1.0], "accent": [0.95, 0.52, 0.12, 1.0], "foot": [0.80, 0.86, 0.93, 1.0],
     "steel": [0.62, 0.64, 0.68, 1.0], "motor": [0.16, 0.17, 0.20, 1.0], "pla": [0.90, 0.91, 0.93, 1.0],
-    "encoder": [0.07, 0.07, 0.08, 1.0],
+    "encoder": [0.07, 0.07, 0.08, 1.0], "tube": [0.80, 0.90, 1.00, 0.40],
 }
 
 
@@ -113,6 +119,21 @@ def anchor_post(foot, z):
     raise SystemExit("could not find a round cable post on the foot at the cable plane")
 
 
+def groove_bottom(mesh, c, n=72):
+    """Groove bottom radius around the z axis through c: rays aimed at the axis on the part's mid-plane,
+    first hit taken at many angles, median kept so holes and pockets do not bias it."""
+    z = (mesh.bounds[0, 2] + mesh.bounds[1, 2]) / 2
+    rmax = float(np.hypot(*(mesh.vertices[:, :2] - c).T).max())
+    hits = []
+    for t in np.linspace(0, 2 * np.pi, n, endpoint=False):
+        d = np.array([np.cos(t), np.sin(t), 0.0])
+        o = np.array([c[0], c[1], z]) + d * (rmax + 0.01)
+        loc, _, _ = mesh.ray.intersects_location([o], [-d])
+        if len(loc):
+            hits.append(np.hypot(*(loc[:, :2] - c).T).max())
+    return float(np.median(hits))
+
+
 def main():
     files = sorted(f for f in glob.glob(os.path.join(STL_DIR, "*.STL")) + glob.glob(os.path.join(STL_DIR, "*.stl")))
     raw = {short_name(f): trimesh.load(f, force="mesh") for f in files}
@@ -145,23 +166,48 @@ def main():
     pulley = find(full, "MotorCablePulley")
     pb = pulley.bounds
     motor_c = centre(pulley)
-    r_motor = float(np.mean(pb[1, :2] - pb[0, :2]) / 2)
+    r_flange = float(np.mean(pb[1, :2] - pb[0, :2]) / 2)
+    r_motor = groove_bottom(pulley, motor_c[:2]) + SECTOR_CABLE_RADIUS
     cable_z = float(motor_c[2])
     foot = find(full, "FootSection")
-    post_c, r_post = anchor_post(foot, cable_z)
+    sector = [m for n, m in full.items() if "HeelSector" in n]
+    if sector:
+        sv = sector[0].vertices
+        zmid = (sv[:, 2].min() + sv[:, 2].max()) / 2
+        groove_r = groove_bottom(sector[0], np.zeros(2))
+        r_sector = groove_r + SECTOR_CABLE_RADIUS
+        sector_z = float(zmid)
+    else:
+        post_c, r_post = anchor_post(foot, cable_z)
     fv = foot.vertices
+    tube = [m for n, m in full.items() if "Tube" in n]
+    if tube:
+        tv = tube[0].vertices
+        top = tv[tv[:, 1] > tv[:, 1].max() - 0.0003][:, :2].mean(0)
+        bot = tv[tv[:, 1] < tv[:, 1].min() + 0.0003][:, :2].mean(0)
     geo = {
         "source": os.path.basename(os.path.normpath(STL_DIR)),
         "frame": "origin on the ankle shaft axis, x toward the heel, y up the shank, z lateral; metres",
         "cad_origin_mm": origin_mm.round(3).tolist(),
         "motor_center": [round(float(motor_c[0]), 6), round(float(motor_c[1]), 6)],
         "r_motor": round(r_motor, 6),
-        "anchor_center": [round(float(post_c[0]), 6), round(float(post_c[1]), 6)],
-        "r_anchor": round(float(r_post), 6),
+
         "cable_z": round(cable_z, 6),
         "foot_bottom_y": round(float(fv[:, 1].min()), 6),
         "foot_x_range": [round(float(fv[:, 0].min()), 6), round(float(fv[:, 0].max()), 6)],
     }
+    if sector:
+        geo["r_sector"] = round(r_sector, 6)
+        geo["sector_groove_r"] = round(groove_r, 6)
+        geo["sector_z"] = round(sector_z, 6)
+        geo["sector_crimp_deg"] = SECTOR_CRIMP_DEG
+        geo["cable_z"] = round((cable_z + sector_z) / 2, 6)
+    else:
+        geo["anchor_center"] = [round(float(post_c[0]), 6), round(float(post_c[1]), 6)]
+        geo["r_anchor"] = round(float(r_post), 6)
+    if tube:
+        geo["tube_top"] = [round(float(x), 6) for x in top]
+        geo["tube_exit"] = [round(float(x), 6) for x in bot]
     json.dump(geo, open(os.path.join(OUT_DIR, "geometry.json"), "w"), indent=1)
     for k, v in geo.items():
         print(f"{k:15s} {v}")

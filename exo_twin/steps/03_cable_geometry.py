@@ -8,15 +8,17 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from config import DEFAULT, OUTPUTS
-from exo.cable import Cable, cable_checks
+from exo.cable import cable_checks, make_cable
+from exo.sector_cable import SectorCable, sector_checks
 from exo.plotting import BLUE, INK, INK2, MUTED, RED, SURFACE, style_axes
 
 P = DEFAULT
-cab = Cable(P)
+cab = make_cable(P)
+SECTOR = isinstance(cab, SectorCable)
 OUTPUTS.mkdir(parents=True, exist_ok=True)
 
 print("Self-checks (all should be tiny):")
-for k, val in cable_checks(cab).items():
+for k, val in (sector_checks(cab) if SECTOR else cable_checks(cab)).items():
     print(f"  {k:24s} {val:.3g}")
 
 angles = (-15, 0, 15)
@@ -26,22 +28,28 @@ gs = fig.add_gridspec(2, 3, height_ratios=[1.25, 1])
 for i, a_deg in enumerate(angles):
     ax = fig.add_subplot(gs[0, i])
     alpha = -np.radians(a_deg)
-    g = cab.path(alpha)
     phi = cab.phi_taut(alpha)
     ax.set_aspect("equal")
     ax.set_facecolor(SURFACE)
     ax.axis("off")
     t = np.linspace(0, 2 * np.pi, 120)
-    ax.plot(g["H"][0] + cab.r1 * np.cos(t), g["H"][1] + cab.r1 * np.sin(t), color=INK2, lw=1.5)
+    if SECTOR:
+        ts = np.linspace(cab.crimp + alpha - 0.15, cab.beta + 0.35 + alpha, 80)
+        ax.plot(cab.R * np.cos(ts), cab.R * np.sin(ts), color=INK2, lw=6, alpha=0.25, solid_capstyle="round")
+        T1, T2 = cab.T_sector, cab.T_motor
+    else:
+        g = cab.path(alpha)
+        ax.plot(g["H"][0] + cab.r1 * np.cos(t), g["H"][1] + cab.r1 * np.sin(t), color=INK2, lw=1.5)
+        ax.plot(*g["H"], "o", color=INK2, ms=3)
+        T1, T2 = g["T1"], g["T2"]
     ax.plot(cab.mc[0] + cab.r2 * np.cos(t), cab.mc[1] + cab.r2 * np.sin(t), color=INK2, lw=1.5)
     poly = cab.polyline(alpha, phi)
     ax.plot(poly[:, 0], poly[:, 1], color=RED, lw=2.4)
-    ax.plot(*g["H"], "o", color=INK2, ms=3)
     ax.plot(*cab.mc, "o", color=INK2, ms=3)
     ax.plot(0, 0, "+", color=INK, ms=14, mew=2)
     ax.text(0.004, -0.012, "ankle axis", fontsize=8, color=INK)
-    t_hat = (g["T2"] - g["T1"]) / np.hypot(*(g["T2"] - g["T1"]))
-    foot_pt = g["T1"] + t_hat * np.dot(-g["T1"], t_hat)
+    t_hat = (T2 - T1) / np.hypot(*(T2 - T1))
+    foot_pt = T1 + t_hat * np.dot(-T1, t_hat)
     ax.plot([0, foot_pt[0]], [0, foot_pt[1]], color=BLUE, lw=2)
     ax.plot(*foot_pt, "o", color=BLUE, ms=4)
     mid = foot_pt / 2

@@ -3,7 +3,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
 from config import BELT_PITCH, DEFAULT, FPS, SLOW, TARGET_SECONDS
-from exo.cable import Cable
+from exo.cable import make_cable
 from exo.assist import fit_assist
 from exo.dynamics import run_stride
 from exo.hud import Hud, headroom_state
@@ -21,7 +21,7 @@ class Twin:
     def __init__(self, v, curves, summary, P=DEFAULT, scene=None, slow=SLOW, adaptive=True):
         self.v, self.P, self.slow = v, P, slow
         self.T = summary[v]["stride_time_s"]
-        self.cab = Cable(P)
+        self.cab = make_cable(P)
         self.scene = scene or Scene(P)
         self.cyc = build_cycle(curves[v], v, self.T, load_sole())
         if adaptive:

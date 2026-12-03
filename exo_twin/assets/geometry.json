@@ -1,25 +1,24 @@
 {
- "source": "Iteration 7",
+ "source": "raw",
  "frame": "origin on the ankle shaft axis, x toward the heel, y up the shank, z lateral; metres",
  "cad_origin_mm": [
-  636.024,
-  906.414,
-  58.598
+  642.722,
+  904.56,
+  59.25
  ],
  "motor_center": [
-  0.019887,
-  0.079376
+  9e-06,
+  0.083345
  ],
- "r_motor": 0.020996,
- "anchor_center": [
-  0.058002,
-  -0.050045
- ],
- "r_anchor": 0.002996,
- "cable_z": 0.0359,
- "foot_bottom_y": -0.071005,
+ "r_motor": 0.019981,
+ "cable_z": 0.039075,
+ "foot_bottom_y": -0.065005,
  "foot_x_range": [
-  -0.097419,
-  0.069052
- ]
+  -0.0955,
+  0.060053
+ ],
+ "r_sector": 0.054953,
+ "sector_groove_r": 0.053953,
+ "sector_z": 0.039575,
+ "sector_crimp_deg": -50.0
 }
