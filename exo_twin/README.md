@@ -67,3 +67,7 @@ Assist is a percentage of each subject's own peak plantarflexion moment at each 
 1. Download the subject's folder from the dataset (only the treadmill `ik`, `id`, `jp`, `gcLeft`, `conditions` folders and `osimxml` are needed).
 2. `python tools/extract_gait.py <subject_folder> data` writes `<ID>_stride_curves.csv`, `<ID>_summary.csv` and `<ID>_meta.json` into `data/`.
 3. `python steps/09_compare_subjects.py` picks the new subject up automatically. To animate or plot a single subject, set `SUBJECT` in `config.py` and check `SPEEDS` exist in that subject's summary file.
+
+## Showcase videos
+
+`showcase/` renders presentation videos in a styled MuJoCo scene (treadmill, leg, shoe, strap, cable as a tendon wrapping the heel sector): `python showcase/showcase.py` writes `outputs/showcase/AB06_1.2ms_with_graphs.mp4` and `AB06_1.2ms_clean.mp4`; `python showcase/stills.py` renders stills from eight views. Its meshes come from `python showcase/prep_meshes.py <stl_folder> showcase/meshes` (ankle-axis frame, x forward, y lateral, z up). Numbers in the HUD come from the same `fit_assist` pipeline as the steps.
